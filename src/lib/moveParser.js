@@ -21,7 +21,7 @@ const FACE_COLORS = {
 }
 
 // a digit right before a bracket is a repeat count: 3(R U2) means do (R U2) three times
-const MOVE_REGEX = /(\d)(?=\s*\()|(\(|\))|(3[RLUDFB]w|[RLUDFBMESxyz]w?|[ulrbdfm])(['2])?/g
+const MOVE_REGEX = /(\d)(?=\s*\()|(\(|\))|([3-9][RLUDFB]w?|[RLUDFBMESxyz]w?|[ulrbdfm])(['2])?/g
 
 export function parseMoves(notation) {
   if (!notation) return []
@@ -39,7 +39,9 @@ export function parseMoves(notation) {
       const base = match[3]
       const modifier = match[4] || ''
       const isWide = base.endsWith('w')
-      const face = isWide ? base.replace(/^3/, '')[0] : base
+      const innerSlice = !isWide && /\d/.test(base[0])
+      // 3R turns only the third layer in, so it gets the lighter inner-slice color like r
+      const face = isWide ? base.replace(/^\d/, '')[0] : innerSlice ? base[1].toLowerCase() : base
 
       let category = 'face'
       if ('xyz'.includes(face)) category = 'rotation'

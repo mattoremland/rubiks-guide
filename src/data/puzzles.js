@@ -63,6 +63,15 @@ export const puzzles = [
     difficulty: 5,
     pieceCount: 98,
   },
+  {
+    slug: '6x6',
+    name: '6x6x6',
+    type: 'cube',
+    dimensions: { x: 6, y: 6, z: 6 },
+    description: 'The V-Cube 6 — no fixed center pieces.',
+    difficulty: 5,
+    pieceCount: 152,
+  },
 ]
 
 export function getPuzzleBySlug(slug) {

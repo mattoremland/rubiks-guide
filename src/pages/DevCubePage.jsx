@@ -82,7 +82,7 @@ export default function DevCubePage() {
           <div className="flex items-center gap-2 text-text-secondary">
             Puzzle:
             {/* width x height x depth */}
-            {['2x2x2', '2x3x2', '3x2x3', '3x3x3', '4x4x4', '5x5x5'].map(k => (
+            {['2x2x2', '2x3x2', '3x2x3', '3x3x3', '4x4x4', '5x5x5', '6x6x6'].map(k => (
               <button
                 key={k}
                 type="button"

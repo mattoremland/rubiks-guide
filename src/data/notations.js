@@ -43,6 +43,7 @@ export const notations = {
   '3x3': cubeNotation(3),
   '4x4': cubeNotation(4),
   '5x5': cubeNotation(5),
+  '6x6': cubeNotation(6),
 }
 
 export function getNotation(puzzleSlug) {

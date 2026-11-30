@@ -5,8 +5,9 @@ import MoveSequence from '../notation/MoveSequence'
 import { withEmphasis } from '../../lib/emphasis'
 
 // Optional extra algorithms inside a step, closed by default so the main explanation stays simple.
-// `advanced`: { title, intro, patternColor, cases: [{ name, moves, pattern, state }] }; each case
-// shows its top pattern, its algorithm, and a cube in that case playing the algorithm.
+// `advanced`: { title, intro, patternColor, cases: [{ name, moves, pattern, state, animation, caption }] };
+// each case shows its top pattern (if any), its algorithm, and a cube in that case playing the
+// algorithm (`animation` overrides the default highlights).
 export default function AdvancedPanel({ advanced, puzzleType, dimensions, id }) {
   const [open, setOpen] = useState(false)
   return (
@@ -28,18 +29,19 @@ export default function AdvancedPanel({ advanced, puzzleType, dimensions, id }) 
           {advanced.intro && <p className="text-sm text-text-secondary">{withEmphasis(advanced.intro)}</p>}
           <ul className="divide-y divide-border">
             {advanced.cases.map((c) => (
-              <li key={c.name} className="py-3 grid gap-4 grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] items-center">
-                <TopPattern pattern={c.pattern} color={advanced.patternColor} size={80} />
+              <li key={c.name} className={`py-3 grid gap-4 items-center ${c.pattern ? 'grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto]' : 'grid-cols-1 sm:grid-cols-[1fr_auto]'}`}>
+                {c.pattern && <TopPattern pattern={c.pattern} color={advanced.patternColor} size={80} />}
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-text-primary">{c.name}</p>
                   <div className="flex flex-wrap gap-1"><MoveSequence notation={c.moves} /></div>
+                  {c.caption && <p className="text-sm text-text-secondary">{withEmphasis(c.caption)}</p>}
                 </div>
-                <div className="col-span-2 sm:col-span-1 flex justify-center">
+                <div className={`${c.pattern ? 'col-span-2' : ''} sm:col-span-1 flex justify-center`}>
                   <CubeDiagram
                     puzzleType={puzzleType}
                     dimensions={dimensions}
                     state={c.state}
-                    animation={{ alg: c.moves, outlineMoves: true, highlightAfter: [{ face: 'U', indices: [0, 1, 2, 3, 4, 5, 6, 7, 8] }] }}
+                    animation={c.animation ?? { alg: c.moves, outlineMoves: true, highlightAfter: [{ face: 'U', indices: [0, 1, 2, 3, 4, 5, 6, 7, 8] }] }}
                     size={140}
                   />
                 </div>
