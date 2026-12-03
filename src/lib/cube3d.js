@@ -109,19 +109,20 @@ const faceAxis = (face) => FACES[ROTATION_AXIS[face] ?? SLICES[face] ?? face].n
 // layer from the right, `layers: [2, 2]`). They turn the same way as the face move.
 // 3Rw turns the outer three layers (`layers: [1, 3]`), and m turns only the middle horizontal
 // layer of a 5x5x5 (`layers: [3, 3]`, `mid: true`), the same way as U. 3R without the w turns only
-// the third layer from the right (`layers: [3, 3]`), as on a 6x6x6.
+// the third layer from the right (`layers: [3, 3]`), as on a 6x6x6. 2D is the same as d.
 // With `dims`, a face that can only make half turns (like R on a 3x3x2) turns 180° for R and R'.
 export function parseAlg(alg, dims) {
   const TURNS = { '': 1, "'": -1, 2: 2, "2'": -2 }
-  return [...alg.matchAll(/([3-9][RLUDFB]w?|[RLUDFBMxyz]w?|[rludfbm])(2'|2|')?/g)].map(([, name, mod]) => {
-    let face = name, layers, mid
-    if (/\d/.test(name[0])) { const n = Number(name[0]); face = name[1]; layers = name.endsWith('w') ? [1, n] : [n, n] }
+  return [...alg.matchAll(/([2-9][RLUDFB]w?|[RLUDFBMxyz]w?|[rludfbm])(2'|2|')?/g)].map(([, name, mod]) => {
+    let face = name, layers, mid, numbered
+    if (/\d/.test(name[0])) { const n = Number(name[0]); face = name[1]; layers = name.endsWith('w') ? [1, n] : [n, n]; numbered = n === 2 }
     else if (name === 'm') { face = 'U'; layers = [3, 3]; mid = true }
     else if (name.endsWith('w')) { face = name[0]; layers = [1, 2] }
     else if (/[rludfb]/.test(name)) { face = name.toUpperCase(); layers = [2, 2] }
     let turns = TURNS[mod ?? '']
     // a face that only makes half turns still shows the letter as written (R, not R2)
-    let shown
+    // 2D and 2Dw keep their written name (they'd otherwise show as d and Dw)
+    let shown = numbered ? name + (mod ?? '') : undefined
     if (dims && Math.abs(turns) === 1 && !quarterTurns(toDims(dims), faceAxis(face))) { turns *= 2; shown = name + (mod ?? '') }
     const m = layers ? { face, turns, layers } : { face, turns }
     if (mid) m.mid = true

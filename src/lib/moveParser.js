@@ -21,7 +21,7 @@ const FACE_COLORS = {
 }
 
 // a digit right before a bracket is a repeat count: 3(R U2) means do (R U2) three times
-const MOVE_REGEX = /(\d)(?=\s*\()|(\(|\))|([3-9][RLUDFB]w?|[RLUDFBMESxyz]w?|[ulrbdfm])(['2])?/g
+const MOVE_REGEX = /(\d)(?=\s*\()|(\(|\))|([2-9][RLUDFB]w?|[RLUDFBMESxyz]w?|[ulrbdfm])(['2])?/g
 
 export function parseMoves(notation) {
   if (!notation) return []

@@ -34,7 +34,7 @@ export const sixBySixNotation = {
   sections: [
     {
       text:
-        "A lowercase letter turns only the second layer in from that face: r is the second layer from the right. A 3 in front of a letter turns only the third layer in: 3R is the third layer from the right and 3L the third layer from the left. On a 6x6x6 those are the two middle layers. They turn the same way as the face they're named after, so 3L' turns the same way as L'. (Some guides write r as 2R.)",
+        "A lowercase letter turns only the second layer in from that face: r is the second layer from the right. A 3 in front of a letter turns only the third layer in: 3R is the third layer from the right and 3L the third layer from the left. On a 6x6x6 those are the two middle layers. Bigger numbers count further in from the same face: 4D is the fourth layer up from the bottom and 5D the fifth. 2D is the second layer up from the bottom, the same as d. They turn the same way as the face they're named after, so 3L' turns the same way as L'. (Some guides write r as 2R.)",
       moves: [
         { notation: 'r', label: 'Second layer from the right, clockwise' },
         { notation: "r'", label: 'Second layer from the right, counterclockwise' },
@@ -81,6 +81,17 @@ const S2A = applyAlg(REDUCED, "3Dw F' R U' R' F R' 3Dw'")
 const S2A_WRONG = one([['F', 18], ['F', 24], ['F', 11], ['F', 17], ['R', 6], ['R', 12]])
 // the outer pieces of the top front edge flipped (built with the standard flip, so FIX_EDGE undoes it)
 const S2B = applyAlg(REDUCED, "Rw2 B2 Lw F2 Rw' F2 U2 Rw' U2 Rw U2 Lw' U2 B2 Rw2")
+// 2a with one layer (counted up from the bottom) in place of 3Dw pushes one piece out of the left
+// edge and brings in the right edge's piece the same number down from the top. Each example is
+// built backwards from the paired cube, so its one go really solves it.
+const PUSH_3D = "3D R F' U R' F 3D'"
+const S2C_5D = applyAlg(REDUCED, "5D F' R U' F R' 5D'")
+const S2C_3D = applyAlg(REDUCED, "3D F' R U' F R' 3D'")
+// both stickers of the wrong left piece and of the right piece that comes in; seen from the left,
+// the right piece's side sticker shows through the cube (as in the 5x5x5 steps 3a and 3b)
+const S2C_5D_PIECES = [{ face: 'F', indices: [6] }, { face: 'L', indices: [11] }, { face: 'F', indices: [29] }, { face: 'R', indices: [24]}]
+const S2C_3D_PIECES = [{ face: 'F', indices: [18] }, { face: 'L', indices: [23] }, { face: 'F', indices: [17] }, { face: 'R', indices: [12]}]
+const LEFT_VIEW = { x: 22, y: -30, z: 0 }
 const TOP_FRONT = [{ face: 'U', indices: [31, 32, 33, 34] }, { face: 'F', indices: [1, 2, 3, 4] }]
 
 // Step 3: the 4x4x4's two parity algorithms with extra layers (3Rw / 3Lw for Rw / Lw, both inner
@@ -147,7 +158,7 @@ export const sixBySixMethod = {
           },
           caseDescription:
             "If the stray pieces are in the middle 2x2 of each center instead, use `3L' U 3R U' 3L U 3R'`. This one only moves middle pieces, so it can't fix a piece in the outer ring.",
-          tips: 'Here the blue piece is the top-left of the front\'s middle 2x2, and the orange piece is the top-left of the top\'s middle 2x2.',
+          tips: "Slice the column we want to fix, rotate the top, and then slice up the column that 'completes' the incomplete row on the upper face. Then re-insert the original column and the remaining column on the front face.",
         },
       ],
       advanced: {
@@ -170,10 +181,6 @@ export const sixBySixMethod = {
           },
         ],
       },
-      closing: [{
-        text:
-          "The same commutator covers every spot; only the layers change. The first slice picks the column on the front, the second picks the row on top: `3L'` / `3L` and `Rw` / `Rw'` for 1a, `3L'` / `3L` and `3R` / `3R'` for 1b, `l'` / `l` and `r` / `r'` for a corner of the 4x4 center, and `l'` / `l` and `3R` / `3R'` for the remaining spots.",
-      }],
     },
     {
       slug: 'last-two-edges',
@@ -181,6 +188,7 @@ export const sixBySixMethod = {
       quick: [
         { label: 'Last two edges, halves swapped', moves: LAST_TWO, ref: '2a', state: S2A, groups: S2A_WRONG },
         { label: 'Scrambled edge, held top front', moves: FIX_EDGE, ref: '2b', state: S2B, groups: one([['U', 31], ['U', 34], ['F', 1], ['F', 4]]) },
+        { label: 'Last two edges, one wrong piece: 2a with one layer (here 3D)', moves: PUSH_3D, ref: '2c', state: S2C_3D, groups: S2C_3D_PIECES },
       ],
       description:
         'Each edge on a 6x6x6 is four pieces: two inner ones next to the middle and two outer ones near the corners. Pair them by slicing, as on the 5x5x5, until two edges are left. Those two are solved together with an algorithm, and sometimes one edge then has a pair of pieces flipped the wrong way round (edge-flip parity), which needs its own algorithm.',
@@ -212,6 +220,25 @@ export const sixBySixMethod = {
           caseDescription:
             "Sometimes one edge ends up with its outer pieces and its inner pair the wrong way round from each other. Treat the inner pair as one block, like the middle piece of a 5x5x5 edge, and use the [5x5x5 step 3c](/puzzle/5x5#step-3c) algorithm with the edge at the top front. The only change is that its `3Rw'` becomes `4Rw'`: the four layers from the right, through both inner layers.",
           tips: "Here the yellow/green edge's inner pair has green in front, but its outer pieces have yellow in front. It works the same if it's the inner pair that looks wrong; the whole edge just ends up flipped, which is fine at this point.",
+        },
+        {
+          name: 'The last two edges, pieces mixed',
+          figures: [
+            {
+              state: S2C_5D,
+              groups: S2C_5D_PIECES,
+              view: LEFT_VIEW,
+              caption: 'Only piece 5 is wrong on the left: start with `5D`, and ensure that the correct piece is in the mirror-image layer `2D`.',
+            },
+            {
+              state: S2C_3D,
+              groups: S2C_3D_PIECES,
+              view: LEFT_VIEW,
+              caption: 'Only piece 3 is wrong on the left: start with `3D`, and ensure that the correct piece is in the mirror-image layer `4D`.',
+            },
+          ],
+          caseDescription:
+            "When the wrong pieces aren't in halves, keep the middle of 2a, `R F' U R' F`, and change only the move around it. Line up the edge you want to solve on the left and count its layers up from the bottom: `2D`, `3D`, `4D` and `5D`. Find a piece that doesn't belong: that's the layer you start with. If pieces 2, 3 and 4 are right, start with `5D` to push out the bad piece: `5D R F' U R' F 5D'`. If pieces 2, 4 and 5 are right, start with `3D` instead: `3D R F' U R' F 3D'`. Note that the piece that comes in will be from the mirror image on the right edge (layers 3 and 4 swap, and 2 and 5). Make sure the right edge is turned so the piece you want is there, as shown in the images.",
         },
       ],
     },
