@@ -1,3 +1,4 @@
+import { topEdgeQuick, mNotation } from './topEdgeSwaps.js'
 import { applyAlg, solvedState } from '../../lib/cube3d.js'
 
 // Held like the 3x3x3: white on top, red in front, blue on the right.
@@ -60,6 +61,7 @@ export const fourByFourNotation = {
         { notation: "u'", label: 'Second layer from the top, counterclockwise' },
       ].map(card),
     },
+    mNotation(card, true),
     {
       text:
         'x turns the whole cube toward the back, the same way as R: the front face ends up on top. y turns the whole cube the same way as U: the front face ends up on the left. Nothing is scrambled; you are just holding the cube differently.',
@@ -274,6 +276,7 @@ export const fourByFourMethod = {
         { label: 'A single flipped edge, held top front', moves: FLIP_EDGE, ref: '5a', state: ONE_FLIPPED, groups: one([['U', 13], ['U', 14], ['F', 1], ['F', 2]]) },
         { label: 'Two edges across from each other', moves: SWAP_ACROSS, ref: '5b', state: ACROSS, groups: one([['F', 1], ['F', 2]]) },
         { label: 'Two edges next to each other', moves: `(${SWAP_ACROSS}) y ${EDGE_CYCLE}`, ref: '5c', state: NEXT_TO, groups: one([['F', 1], ['F', 2], ['R', 1], ['R', 2]]) },
+        ...topEdgeQuick(GREEN_TOP),
       ],
       description:
         'We have now reduced the 4x4x4 to behaving like a 3x3x3: we can solve it using the exact same process as the 3x3x3.',

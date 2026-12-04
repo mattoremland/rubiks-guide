@@ -1,3 +1,4 @@
+import { topEdgeQuick, mNotation } from './topEdgeSwaps.js'
 import { applyAlg, solvedState } from '../../lib/cube3d.js'
 
 // Held as in the user's photo for the last two centers: blue on top, orange in front.
@@ -55,6 +56,7 @@ export const sixBySixNotation = {
         { notation: 'x', label: 'Whole cube, toward the back' },
       ].map(card),
     },
+    mNotation(card, true),
   ],
 }
 
@@ -249,6 +251,7 @@ export const sixBySixMethod = {
         { label: 'A single flipped edge, held top front', moves: FLIP_EDGE_33, ref: '3a', state: ONE_FLIPPED, groups: TOP_FRONT },
         { label: 'Two edges across from each other on top', moves: SWAP_ACROSS, ref: '3b', state: ACROSS, groups: [{ face: 'F', indices: EDGE_ROW }, { face: 'B', indices: EDGE_ROW }] },
         { label: 'Two edges next to each other on top, then 6f', moves: SWAP_ACROSS, ref: '3c', state: NEXT_TO, groups: [{ face: 'F', indices: EDGE_ROW }, { face: 'R', indices: EDGE_ROW }] },
+        ...topEdgeQuick(GREEN_TOP),
       ],
       description:
         'With the centers and edges done, the 6x6x6 behaves like a 3x3x3, so we solve it exactly as on the [3x3x3](/puzzle/3x3).',

@@ -1,3 +1,4 @@
+import { topEdgeQuick, mNotation } from './topEdgeSwaps.js'
 import { applyAlg, solvedState } from '../../lib/cube3d.js'
 
 // Example solve. Starts held with white on top, red at the front and blue on the right; every later
@@ -163,6 +164,7 @@ export const threeByThreeNotation = {
         { notation: "Rw'", label: 'Right two layers, counterclockwise' },
       ].map(m => ({ ...m, animation: { alg: m.notation, outlineMoves: true, loop: true } })),
     },
+    mNotation(m => ({ ...m, animation: { alg: m.notation, outlineMoves: true, loop: true } }), false),
   ],
 }
 
@@ -467,6 +469,7 @@ export const threeByThreeMethod = {
         { label: 'All green on top (repeat, matching a picture)', moves: SUNE, ref: '6a', state: S6 },
         { label: 'Swap the two front corners on top', moves: "(R' F R' B2) (R F' R' B2) R2", ref: '6d', state: ALL_GREEN, groups: [one('F', 0), one('F', 2)] },
         { label: 'Cycle the front, left and right edges', moves: "(F2 U L R') (F2 L' R U) F2", ref: '6f', state: CORNERS_SET, groups: [one('F', 1), one('R', 1)] },
+        ...topEdgeQuick(GREEN_TOP),
         { heading: 'Advanced: all nine green stickers on top with one algorithm for each pattern' },
         ...ONE_LOOK.map(c => ({ label: c.name, moves: c.moves, pattern: c.pattern, patternColor: 'G' })),
       ],

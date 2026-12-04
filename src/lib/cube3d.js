@@ -111,12 +111,17 @@ const faceAxis = (face) => FACES[ROTATION_AXIS[face] ?? SLICES[face] ?? face].n
 // layer of a 5x5x5 (`layers: [3, 3]`, `mid: true`), the same way as U. 3R without the w turns only
 // the third layer from the right (`layers: [3, 3]`), as on a 6x6x6. 2D is the same as d.
 // With `dims`, a face that can only make half turns (like R on a 3x3x2) turns 180° for R and R'.
+const cubeSize = (d) => { if (!d) return 0; const t = toDims(d); return t.x === t.y && t.y === t.z ? t.x : 0 }
+
 export function parseAlg(alg, dims) {
   const TURNS = { '': 1, "'": -1, 2: 2, "2'": -2 }
   return [...alg.matchAll(/([2-9][RLUDFB]w?|[RLUDFBMxyz]w?|[rludfbm])(2'|2|')?/g)].map(([, name, mod]) => {
     let face = name, layers, mid, numbered
     if (/\d/.test(name[0])) { const n = Number(name[0]); face = name[1]; layers = name.endsWith('w') ? [1, n] : [n, n]; numbered = n === 2 }
     else if (name === 'm') { face = 'U'; layers = [3, 3]; mid = true }
+    // on a cube, M is every inner layer between L and R (the middle layer of a 3x3x3), turning like L;
+    // on the 2x2x3 tower it stays the middle horizontal layer (SLICES)
+    else if (name === 'M' && cubeSize(dims) >= 3) { face = 'L'; layers = [2, cubeSize(dims) - 1]; numbered = true }
     else if (name.endsWith('w')) { face = name[0]; layers = [1, 2] }
     else if (/[rludfb]/.test(name)) { face = name.toUpperCase(); layers = [2, 2] }
     let turns = TURNS[mod ?? '']

@@ -1,3 +1,4 @@
+import { topEdgeQuick, mNotation } from './topEdgeSwaps.js'
 import { applyAlg, solvedState } from '../../lib/cube3d.js'
 
 // Held like the 3x3x3: white on top, red in front, blue on the right.
@@ -62,14 +63,17 @@ export const fiveByFiveNotation = {
     },
     {
       text:
-        'm turns only the middle horizontal layer, the same way as U. A 3 in front of a wide turn means three layers: 3Rw turns the right three layers together, the same way as R.',
+        'm turns only the middle horizontal layer, the same way as U. A 3 in front of a wide turn means three layers: 3Rw turns the right three layers together, the same way as R. A number in front of a letter without the w turns only that one layer, counted in from that face: 4D is the fourth layer up from the bottom, turning the same way as D.',
       moves: [
         { notation: 'm', label: 'Middle horizontal layer, clockwise (like U)' },
         { notation: "m'", label: "Middle horizontal layer, counterclockwise (like U')" },
         { notation: '3Rw', label: 'Right three layers, clockwise' },
         { notation: "3Rw'", label: 'Right three layers, counterclockwise' },
+        { notation: '4D', label: 'Fourth layer up from the bottom, clockwise (like D)' },
+        { notation: "4D'", label: "Fourth layer up from the bottom, counterclockwise (like D')" },
       ].map(card),
     },
+    mNotation(card, true),
     {
       text:
         'x turns the whole cube toward the back, the same way as R: the front face ends up on top. y turns the whole cube the same way as U: the front face ends up on the left. Nothing is scrambled; you are just holding the cube differently.',
@@ -107,11 +111,12 @@ const S1I = applyAlg(HOLD, "z x' D' f2 d' u2 d2 Bw2 Uw2 Lw Uw' Rw D' L' d2 b' u2
 const S3A = applyAlg(HOLD, "x y2 Bw Lw2 b Fw' Dw2 l2 Bw2 R' L' F2 D F D' L f Bw Uw L2 R2 Uw2 Dw Lw B u2 Fw l' U L D f' u' b' u F' u' b u F U f2 U2 f2 l2 f2 U2 f2 l2 U' u' r' u L' u' r u L f2 U2 f2 l2 f2 U2 f2 l2 U f u2 R2 u2 b2 u2 R2 u2 b2 f' U' u l' u' L' u l u' L U2 f r2 U2 r2 b2 r2 U2 r2 b2 f' U2 u l' u' R u l u' R' f u2 L2 u2 b2 u2 L2 u2 b2 f' u' r u L2 u' r' u L2 d' b d B2 d' b' d B2 L' f r2 D2 r2 f2 r2 D2 r2 f2 f' L u F u' b u F' u' b' u L' u' l2 u L u' l2 F u2 B2 u2 r2 u2 B2 u2 r2 F' u b2 u' F' u b2 u' F F' u f2 L2 f2 d2 f2 L2 f2 d2 u' F R u r2 F2 r2 d2 r2 F2 r2 d2 u' R' u f2 R2 f2 d2 f2 R2 f2 d2 u' d B d' b2 d B' d' b2 B u r2 u2 r2 B2 r2 u2 r2 B2 u' B' u r2 u' R u r2 u' R' d F' d' f2 d F d' f2 f2 R2 f2 d2 f2 R2 f2 d2 f U' f' u2 f U f' u2 u2 R2 u2 f2 u2 R2 u2 f2 d B d' f2 d B' d' f2 R u2 f2 u2 L2 u2 f2 u2 L2 R' u B' u' b2 u B u' b2 F R' Uw R' D R Uw' Uw B' U B Uw' u B' U B u' Dw R' D' R Dw' Uw' R' U2 R Uw Uw R' D R Uw' Dw B' D' B Dw'")
 const S3B = applyAlg(HOLD, "x2 u r' u2 R2 L Uw2 b' U f2 u2 Fw' d' r' b' Fw' l B F2 l R' Uw Bw' U2 Dw2 F2 L2 F2 Lw' r L2 u b' u' B u b u' B' U' r f2 U2 f2 r2 f2 U2 f2 r2 r' U u B u' b u B' u' b' f2 U2 f2 l2 f2 U2 f2 l2 B r u2 B2 u2 r2 u2 B2 u2 r2 r' B' u l' u' L' u l u' L L f u2 R2 u2 b2 u2 R2 u2 b2 f' L' U r F r' f2 r F' r' f2 U' D r u2 F2 u2 l2 u2 F2 u2 l2 r' D' u r u' R' u r' u' R r f2 D2 f2 r2 f2 D2 f2 r2 r' u B u' b' u B' u' b u' b u F u' b' u F' u' R u l2 u' R' u l2 F u2 F2 u2 l2 u2 F2 u2 l2 F' d f2 d' F2 d f2 d' F2 u2 F2 u2 l2 u2 F2 u2 l2 F u r2 F2 r2 d2 r2 F2 r2 d2 u' F' F2 u f2 L2 f2 d2 f2 L2 f2 d2 u' F2 d' L2 d r2 d' L2 d r2 u f2 u' B u f2 u' B' u f2 R2 f2 d2 f2 R2 f2 d2 u' u B u' b2 u B' u' b2 u r2 u2 r2 B2 r2 u2 r2 B2 u' u B' u' f2 u B u' f2 u F u' b2 u F' u' b2 f2 R2 f2 d2 f2 R2 f2 d2 b U' b' u2 b U b' u2 R u2 R2 u2 f2 u2 R2 u2 f2 R' u B' u' b2 u B u' b2 F L Uw' B U B' Uw Uw' R' U' R Uw Uw F D F' Uw' Uw F' U' F Uw' Dw R' U R Dw' Uw' F' U2 F Uw Dw2 B' U' B Dw2 Dw' L' D L Dw")
 const S3C = applyAlg(HOLD, "z' f' Rw' U B' Dw F Rw' d' Lw R' Dw' L2 Rw d' r Dw2 b2 f' u' L Bw2 D' b L' Uw' D2 b2 r' L' R f r2 U2 r2 b2 r2 U2 r2 b2 f' u b u' F u b' u' F' r u2 B2 u2 r2 u2 B2 u2 r2 r' u' l' u R' u' l u R U r f2 U2 f2 r2 f2 U2 f2 r2 r' U' f R' f' r2 f R f' r2 u L u' l' u L' u' l f u2 b2 u2 L2 u2 b2 u2 L2 f' u' f' u F2 u' f u F2 r f2 r2 f2 D2 f2 r2 f2 D2 r' u B u' b' u B' u' b u r' u' L2 u r u' L2 r2 B2 r2 u2 r2 B2 r2 u2 u2 F2 u2 l2 u2 F2 u2 l2 F' u f2 L2 f2 d2 f2 L2 f2 d2 u' F u F u' f2 u F' u' f2 L' u r2 F2 r2 u2 r2 F2 r2 u2 u' L u f2 u' F' u f2 u' F u f2 u' B u f2 u' B' u f2 d2 f2 R2 f2 d2 f2 R2 u' u b2 u' B' u b2 u' B B u r2 u2 r2 B2 r2 u2 r2 B2 u' B' u B2 u' f2 u B2 u' f2 u l2 u' R' u l2 u' R d F' d' f2 d F d' f2 f U' f' u2 f U f' u2 u2 R2 u2 b2 u2 R2 u2 b2 d B d' f2 d B' d' f2 f2 R2 f2 d2 f2 R2 f2 d2 u B' u' b2 u B u' b2 F' Lw U' R2 U Lw' Lw F R2 F' Lw' Rw U R2 U' Rw' Rw' D' L2 D Rw")
-const S3D = applyAlg(HOLD, "x2 y F U' D2 F U2 D' L2 D' R B U L2 B2 R2 F U R' F U D' L' F2 L' B' U Rw U2 Rw U2 Rw' U2 3Rw U2 Lw' U2 Rw U2 Rw' U2 Rw' x' U2 Rw' F Uw' R' F R F' R U' R' Uw")
+const S3D = applyAlg(HOLD, "x2 y F U' D2 F U2 D' L2 D' R B U L2 B2 R2 F U R' F U D' L' F2 L' B' U Rw U2 Rw U2 Rw' U2 3Rw U2 Lw' U2 Rw U2 Rw' U2 Rw' x' U2 Rw' F 4D F' R U' F R' 4D'")
 const SLICE = "Dw' L' U L Dw"
 const MIDDLE_SLICE = "m' R U R' m"
 const FIX_EDGE = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 (3Rw') U2 Rw U2 Rw' U2 Rw'"
-const LAST_TWO = "Uw' (R U R' F R' F' R) Uw"
+// the 4x4x4 edge algorithm's middle (R F' U R' F) with one layer around it, as on the 6x6x6 (step 2c)
+const LAST_TWO = "4D R F' U R' F 4D'"
 // the cube once every edge is paired: the end of the 3d example (then F' and the 3c algorithm)
 const EDGES_DONE = applyAlg(S3D, `${LAST_TWO} F' ${FIX_EDGE}`)
 // outline each sticker on its own, so separate pieces are not joined into one shape
@@ -347,7 +352,7 @@ export const fiveByFiveMethod = {
               highlightAfter: [{ face: 'F', indices: [9, 14, 19] }, { face: 'R', indices: [5, 10, 15] }],
             },
             caseDescription:
-              "Doing `Uw' (R U R' F R' F' R) Uw` will pair the white/orange inner edge, but it may be scrambled (as it is in this case), so apply the algorithm from [step 3c](/puzzle/5x5#step-3c) to fix that.",
+              "Doing `4D R F' U R' F 4D'` will pair the white/orange inner edge, but it may be scrambled (as it is in this case), so apply the algorithm from [step 3c](/puzzle/5x5#step-3c) to fix that. `4D` turns the fourth layer up from the bottom, which pushes the stray piece out of the left edge. The middle, `R F' U R' F`, is the same as in the [4x4x4's edge algorithm](/puzzle/4x4#stage-edges) and the [6x6x6's last two edges](/puzzle/6x6#step-2c); only the layer around it changes.",
             tips: "Here the white/orange edge ends up on the right with its middle piece the other way round. `F'` brings it to the front of the top face for the step 3c algorithm.",
           },
         ],
@@ -358,6 +363,7 @@ export const fiveByFiveMethod = {
       slug: 'like-a-3x3',
       name: 'Step 4: Solve It Like a 3x3x3',
       quickNote: 'Solve it exactly as a [3x3x3](/puzzle/3x3).',
+      quick: topEdgeQuick(applyAlg(solvedState(5), 'y z y2')),
       description:
         'We have now reduced the 5x5x5 to behaving like a 3x3x3: we can solve it using the exact same process as the [3x3x3](/puzzle/3x3).',
       figures: [
