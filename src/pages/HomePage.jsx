@@ -1,5 +1,6 @@
 import { puzzles } from '../data/puzzles'
 import PuzzleCard from '../components/content/PuzzleCard'
+import TrainerCard from '../components/content/TrainerCard'
 
 export default function HomePage() {
   return (
@@ -17,6 +18,7 @@ export default function HomePage() {
         {puzzles.map((puzzle) => (
           <PuzzleCard key={puzzle.slug} puzzle={puzzle} />
         ))}
+        <TrainerCard />
       </div>
     </div>
   )

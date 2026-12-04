@@ -290,7 +290,8 @@ export const fiveByFiveMethod = {
           state: S3C,
           groups: one([['U', 21], ['F', 1], ['U', 22], ['F', 2], ['U', 23], ['F', 3]]),
         },
-        { label: 'Last two inner edges, then 3c', moves: LAST_TWO, ref: '3d', state: S3D, groups: one([['F', 5]]) },
+        // `train`: what the algorithm trainer asks for (the example also needs F' and 3c)
+        { label: 'Last two inner edges, then 3c', moves: LAST_TWO, train: `${LAST_TWO} F' ${FIX_EDGE}`, ref: '3d', state: S3D, groups: one([['F', 5]]) },
       ],
       description:
         "Now we need to do the edges. We're just building all inner edges, we don't care what center they end up by. We do this by slicing - a new technique.",

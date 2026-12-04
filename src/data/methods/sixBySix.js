@@ -250,7 +250,8 @@ export const sixBySixMethod = {
       quick: [
         { label: 'A single flipped edge, held top front', moves: FLIP_EDGE_33, ref: '3a', state: ONE_FLIPPED, groups: TOP_FRONT },
         { label: 'Two edges across from each other on top', moves: SWAP_ACROSS, ref: '3b', state: ACROSS, groups: [{ face: 'F', indices: EDGE_ROW }, { face: 'B', indices: EDGE_ROW }] },
-        { label: 'Two edges next to each other on top, then 6f', moves: SWAP_ACROSS, ref: '3c', state: NEXT_TO, groups: [{ face: 'F', indices: EDGE_ROW }, { face: 'R', indices: EDGE_ROW }] },
+        // `train`: what the algorithm trainer asks for (this case also needs 6f)
+        { label: 'Two edges next to each other on top, then 6f', moves: SWAP_ACROSS, train: `(${SWAP_ACROSS}) y ${EDGE_CYCLE}`, ref: '3c', state: NEXT_TO, groups: [{ face: 'F', indices: EDGE_ROW }, { face: 'R', indices: EDGE_ROW }] },
         ...topEdgeQuick(GREEN_TOP),
       ],
       description:
