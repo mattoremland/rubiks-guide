@@ -21,20 +21,22 @@ const STEP2 = 'U'
 const STEP3 = `${INSERT} ${INSERT} ${INSERT}`
 const STEP4 = 'y U'
 const STEP5 = INSERT
-// turn the bottom so the whole right side matches the headlights, then U'
-const STEP7 = "D U'"
+const STEP7 = "U'"
 
 const S1 = applyAlg(SCRAMBLE, STEP1)
-// Step 1's goal: the two white-blue corners on the top left, white as a bar on top, blue facing left.
-// Turning the whole cube upside down (x2) gives the Step 2 hold: white down, blue on the left.
-const FLIP = "x2'"
-const PAIRED = applyAlg(S1, FLIP)
+// Step 1's goal: the two white-blue corners on the top front, white as a bar on top, blue facing you.
+// Turning the whole cube upside down (z2) and then to the left (y) gives the Step 2 hold: white
+// down, blue on the left.
+const PAIRED = applyAlg(S1, "x2' y'")
+const FLIP = 'z2 y'
 const S2 = applyAlg(S1, STEP2)
 const S3 = applyAlg(S2, STEP3)
 const S4 = applyAlg(S3, STEP4)
 const S5 = applyAlg(S4, STEP5)
 const S6 = applyAlg(S5, ORIENT)
-const S7 = applyAlg(S6, STEP7)
+// the bottom turned so the whole right side matches the headlights (described in 7a, not animated)
+const LINED_UP = applyAlg(S6, 'D')
+const S7 = applyAlg(LINED_UP, STEP7)
 
 // Bottom solved with two yellow corners on top, turned so a yellow sticker faces left on the
 // back-left corner (the 6b set-up).
@@ -44,9 +46,12 @@ const TWO_YELLOW = applyAlg(solvedState(2), "z2 y' F R U R' U' F' U2")
 // (D: 0 front-left 1 front-right 2 back-left 3 back-right as seen from below); side faces
 // 0 top-left 1 top-right 2 bottom-left 3 bottom-right as you look at that face.
 const TOP_FRONT_RIGHT = [{ face: 'U', indices: [3] }, { face: 'F', indices: [1] }, { face: 'R', indices: [0] }]
+const RIGHT_SIDE = [{ face: 'R', indices: [0, 1, 2, 3] }]
 // Pieces as [column from left, row from bottom, depth from back]
-const TOP_LEFT_PAIR = [[0, 1, 1], [0, 1, 0]]
-const WHITE_BAR = [{ face: 'U', indices: [0, 2] }]
+const TOP_FRONT_PAIR = [[0, 1, 1], [1, 1, 1]]
+const WHITE_BAR = [{ face: 'U', indices: [2, 3] }]
+// the same bar once it is on the bottom left, facing down (hidden, so it shows through the cube)
+const WHITE_BAR_DOWN = [{ face: 'D', indices: [0, 2] }]
 // pale blue, so outlines stand out against white stickers
 const ON_WHITE = '#7DD3FC'
 
@@ -88,13 +93,14 @@ export const twoByTwoMethod = {
     {
       slug: 'white-blue',
       name: 'Step 1: Match White and Blue',
-      description: 'Arrange these pieces next to each other.',
+      description:
+        'Find the two corners that have both white and blue on them, and bring them together so that both colors match up. To do this, keep one of them still and turn only the faces it is not part of, until the other one lands next to it.',
       figures: [
         {
           state: PAIRED,
-          pieces: TOP_LEFT_PAIR,
+          pieces: TOP_FRONT_PAIR,
           highlightColor: ON_WHITE,
-          caption: 'The two white corners that share blue, side by side, with white as a bar on the upper face.',
+          caption: 'The two white-blue corners side by side: their white stickers make a bar on top, and their blue stickers make a bar facing you.',
         },
       ],
       algorithms: [],
@@ -103,14 +109,16 @@ export const twoByTwoMethod = {
       slug: 'white-red',
       name: 'Step 2: Position the White-Red Corner',
       description:
-        'Keeping white on bottom left, move the corner with white and red faces to the bottom right corner of the top half.',
-      // the whole cube turns upside down (no face turn), taking the white bar to the bottom left
+        "Turn the cube so the white bar is on the bottom left. Then find the corner with white and red that isn't part of the bar, and turn the top until it is at the front right, directly above the spot next to the bar. If that corner is in the bottom half, turn the right face (`R`) until it is in that position.",
+      // the whole cube turns (no face turn), taking the white bar from the top front to the bottom left
       animation: {
         state: PAIRED,
         alg: FLIP,
+        moveLetters: false,
         highlightBefore: WHITE_BAR,
+        highlightAfter: WHITE_BAR_DOWN,
         highlightColor: ON_WHITE,
-        caption: 'Turn the whole cube upside down, so the white bar from step 1 ends up on the bottom left with white facing down.',
+        caption: 'Turn the whole cube upside down, then turn it so blue is on the left. The white bar from step 1 is now on the bottom left, facing down (shown through the cube).',
       },
       closing: {
         figure: {
@@ -123,7 +131,7 @@ export const twoByTwoMethod = {
             highlightAfter: [{ face: 'F', indices: [2] }, { face: 'R', indices: [0] }],
           },
           caption:
-            'Note the red sticker facing you on the white bar below: the corner that drops in next to it must also have red. Of the two white corners left, only one has any red on it, so there is only one choice. Then, in this example, a single `U` brings the white-red corner to the top front-right, directly above the location it needs to go.',
+            'The front of the white bar is red, so the corner that goes next to it must also have red. Only one of the two remaining white corners does. In this example, a single `U` brings it to the top front right, directly above the spot where it needs to go. It doesn\'t matter which face of that corner is white, as long as one of them is: here it is the top face, but it could be any of the three.',
         },
       },
       algorithms: [],
@@ -135,14 +143,14 @@ export const twoByTwoMethod = {
         { label: 'Insert a white corner (repeat until it is in)', moves: INSERT, ref: '3a', state: S2, groups: TOP_FRONT_RIGHT },
       ],
       description:
-        "Do `R U R' U'` until the corner is slotted in and correctly oriented (may take a few times).",
+        "Do `R U R' U'` until the corner is slotted in and correctly oriented.",
       animation: {
         state: S2,
         alg: STEP3,
         outlineMoves: true,
         // the inserted corner, with its red now beside the red of the white bar
         highlightAfter: [{ face: 'F', indices: [2, 3] }, { face: 'R', indices: [2] }],
-        caption: "This corner needs `R U R' U'` three times.",
+        caption: "You may need to repeat the algorithm a few times, depending on which face of the corner was white. In this example, it takes three times.",
       },
       algorithms: [],
     },
@@ -150,7 +158,7 @@ export const twoByTwoMethod = {
       slug: 'last-white',
       name: 'Step 4: Position the Last White Corner',
       description:
-        'Turn the whole cube (`y`) so the empty white slot is at the front right. Then rotate the top face so the remaining white corner is directly above the location it needs to go, as in step 2b.',
+        'Turn the whole cube (`y`) so the empty white slot is at the front right. Then rotate the top face so the corner with the last remaining white face is directly above the location it needs to go. As in step 2b, it doesn\'t matter which side of that corner is white, only that the corner is in the right position.',
       animation: {
         state: S3,
         alg: STEP4,
@@ -162,7 +170,7 @@ export const twoByTwoMethod = {
     {
       slug: 'insert-last',
       name: 'Step 5: Insert the Last Corner',
-      description: 'Repeat step 3.',
+      description: `Repeat step 3: do \`${INSERT}\` until the corner is slotted in and correctly oriented.`,
       animation: {
         state: S4,
         alg: STEP5,
@@ -178,19 +186,19 @@ export const twoByTwoMethod = {
       quick: [
         { label: 'All yellow on top (repeat)', moves: ORIENT, ref: '6c', state: S5, groups: [{ face: 'U', indices: [0] }] },
       ],
-      description: `With white on bottom, repeat the following until top face is all yellow: \`${ORIENT}\``,
+      description: `The aim of this step is to solve the yellow face on top. Keep white on the bottom and look at the top: all four corners there have yellow on them, but the yellow may not be facing up yet. There are several possible configurations, with yellow facing up on none, one, two or all four of the corners. If it is all four, go on to step 7. Otherwise, turn the top to match your case below (6a or 6b), then do \`${ORIENT}\`. Look at the top again and repeat until it is all yellow.`,
       figures: [
         {
           state: S5,
           groups: [{ face: 'U', indices: [0] }],
           caption:
-            'If you end up with a single yellow corner on top, you want it in the top left position when you execute the algorithm.',
+            'If a single corner has yellow facing up, you want it in the top left position when you execute the algorithm.',
         },
         {
           state: TWO_YELLOW,
           groups: [{ face: 'L', indices: [0] }],
           caption:
-            'If there are no yellow corners or two yellow corners on top, turn the top so a yellow sticker faces left on the back-left corner, then execute the algorithm.',
+            'If no corners or two corners have yellow facing up, turn the top so a yellow sticker faces left on the back-left corner, then execute the algorithm.',
         },
       ],
       animation: {
@@ -208,17 +216,18 @@ export const twoByTwoMethod = {
       description: 'Orient the yellow corners.',
       figures: [
         {
-          state: S6,
-          groups: [{ face: 'R', indices: [0, 1] }],
+          state: LINED_UP,
+          groups: RIGHT_SIDE,
           caption:
-            "In most cases, you will have a side that is actually paired up correctly. If so, move this to the right face with yellow on top, and rotate the bottom of the cube until the entire right side (green in this example) is solved. Then do `U'`.",
+            "In most cases, you will have a side that is actually paired up correctly. If so, move this to the right face with yellow on top, and rotate the bottom of the cube until the entire right side is solved, as shown here. Then do `U'`. The matching side is green in this example, but on your cube it could be any color, or there may be no matching side at all. If nothing matches, skip to step 8 and do the algorithm with yellow on top. That will give you a matching side, so you can then come back and do steps 7 and 8.",
         },
       ],
       animation: {
-        state: S6,
+        state: LINED_UP,
         alg: STEP7,
         outlineMoves: true,
-        caption: "Here the pair is already on the right, so `D` lines up the green bottom under it, then `U'`.",
+        highlightBefore: RIGHT_SIDE,
+        caption: "From the position in 7a, do `U'`. Keep holding the cube this way for step 8.",
       },
       algorithms: [],
     },

@@ -110,7 +110,7 @@ export default function IsoCube3D({ state, size = 200, animation, view, groups, 
     })
     : []
   for (const p of labelPoints) growBox(box, { minX: p.x, maxX: p.x, minY: p.y, maxY: p.y }, 16)
-  for (const g of [...(groups ?? []), ...(animation?.highlightBefore ?? []), ...(animation?.pause?.highlight ?? [])]) {
+  for (const g of [...(groups ?? []), ...(animation?.highlightBefore ?? []), ...(animation?.pause?.highlight ?? []), ...(animation?.highlightAfter ?? [])]) {
     if (isFaceVisible(g.face, v)) continue
     const { to } = getStickerFacingArrow(dims, g.face, g.indices, v)
     growBox(box, { minX: to.x, maxX: to.x, minY: to.y, maxY: to.y }, 10)
@@ -207,6 +207,10 @@ export default function IsoCube3D({ state, size = 200, animation, view, groups, 
             style={glow}
           />
         ))}
+        {/* after-highlights on hidden faces show faintly through the cube too */}
+        {animation?.highlightAfter && frame.highlight > 0 && animation.highlightAfter.filter(g => !isFaceVisible(g.face, v)).map((g, i) => (
+          <Ghost key={`after-ghost-${i}`} dims={dims} group={g} view={v} state={states[frame.k]} color={hl} opacity={frame.highlight} />
+        ))}
       </g>
       {pieces?.map((p, i) => (
         <BoxEdges key={`piece-${i}`} edges={Array.isArray(p) ? getPieceEdges(dims, p, v) : getPieceEdges(dims, p.at, v, p.size)} color={hl} hidden={false} />
@@ -215,7 +219,7 @@ export default function IsoCube3D({ state, size = 200, animation, view, groups, 
       {groups?.filter(g => !isFaceVisible(g.face, v)).map((g, i) => (
         <Ghost key={`ghost-${i}`} dims={dims} group={g} view={v} state={state} color={hl} />
       ))}
-      {[...(groups ?? []), ...(animation?.highlightBefore ?? []), ...(animation?.pause?.highlight ?? [])].some(g => !isFaceVisible(g.face, v)) && (
+      {[...(groups ?? []), ...(animation?.highlightBefore ?? []), ...(animation?.pause?.highlight ?? []), ...(animation?.highlightAfter ?? [])].some(g => !isFaceVisible(g.face, v)) && (
         <defs>
           <marker id="facing-arrowhead" markerWidth="7" markerHeight="6" refX="5" refY="3" orient="auto">
             <polygon points="0,0 7,3 0,6" fill={hl} fillOpacity={0.6} />
